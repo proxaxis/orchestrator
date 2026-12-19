@@ -29,3 +29,31 @@
   - Playwright / Puppeteer + Chromium (日本語フォント、`xvfb`、`ffmpeg` 同梱)
 - コンテナ操作:
   - `docker` / `docker compose` (`DOCKER_HOST=tcp://localhost:2375` 経由で専用 D-in-D に接続)
+
+## GPU パススルー (オプション)
+
+ホストの NVIDIA GPU を DinD 環境に割り当てると、agent コンテナ内から
+`docker run --gpus all` で子コンテナに GPU を渡せる。
+ローカル画像生成・GPU 版 TTS・LLM 推論などを動かせる。
+
+前提 (ホスト側):
+
+- NVIDIA ドライバが動作していること (`nvidia-smi` が通る)
+- ホストに nvidia-container-toolkit がインストール済みであること
+
+起動:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build
+```
+
+動作確認:
+
+```bash
+docker run --rm --gpus all nvidia/cuda:12.4.1-base-ubuntu22.04 nvidia-smi
+```
+
+`dind` イメージ (`Dockerfile.dind`) は Ubuntu ベースで
+nvidia-container-toolkit を同梱し、起動時に `/dev/nvidia*` を検出したら
+nvidia ランタイムを dockerd に自動登録する (`dind-entrypoint.sh`)。
+GPU がない環境では通常の docker compose up でそのまま使える。

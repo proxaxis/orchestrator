@@ -2,7 +2,10 @@ name: orchestrator_${USER_ROLE}
 
 services:
   dind:
-    image: docker:27-dind
+    build:
+      context: .
+      dockerfile: Dockerfile.dind
+    image: proxaxis/orchestrator-dind:latest
     container_name: orchestrator_dind_${USER_ROLE}
     privileged: true
     environment:
